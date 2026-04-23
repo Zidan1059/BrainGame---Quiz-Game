@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BrainBurst – Trivia Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --card: #1a1a2e;
+      --border: #2a2a4a;
+      --purple: #7c3aed;
+      --purple-light: #a78bfa;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 2rem;
+      color: var(--purple-light);
+      letter-spacing: -1px;
+    }
+
+    .logo span { color: var(--yellow); }
+
+    .tagline {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    /* ── Screen: Start ── */
+    #start-screen { text-align: center; }
+
+    #start-screen h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    #start-screen p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .cat-btn {
+      background: #12122a;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .cat-btn .emoji { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
+
+    .cat-btn:hover, .cat-btn.selected {
+      border-color: var(--purple);
+      background: rgba(124,58,237,0.15);
+      color: var(--purple-light);
+    }
+
+    /* ── Difficulty ── */
+    .diff-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .diff-btn {
+      padding: 0.45rem 1.2rem;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .diff-btn.selected-easy   { border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.1); }
+    .diff-btn.selected-medium { border-color: var(--yellow); color: var(--yellow); background: rgba(245,158,11,0.1); }
+    .diff-btn.selected-hard   { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 2rem;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--purple);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover { border-color: var(--purple-light); color: var(--purple-light); }
+
+    /* ── Screen: Quiz ── */
+    #quiz-screen { display: none; }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .q-counter { font-family: 'Space Mono', monospace; }
+    .score-badge {
+      background: rgba(124,58,237,0.2);
+      color: var(--purple-light);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--purple-light));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Timer */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .timer-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.1s linear, background 0.3s;
+      background: var(--green);
+    }
+
+    .timer-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: #12122a;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.15s;
+      line-height: 1.4;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--purple);
+      background: rgba(124,58,237,0.1);
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(16,185,129,0.15);
+      color: var(--green);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: rgba(239,68,68,0.15);
+      color: var(--red);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .feedback-msg {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 1.2rem;
+      text-align: center;
+    }
+
+    /* ── Screen: Result ── */
+    #result-screen { display: none; text-align: center; }
+
+    .result-emoji { font-size: 4rem; margin-bottom: 0.75rem; }
+
+    .result-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .result-subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-display {
+      font-family: 'Space Mono', monospace;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--purple-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .score-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.8rem;
+    }
+
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .r-stat { text-align: center; }
+    .r-stat-num { font-size: 1.4rem; font-weight: 800; }
+    .r-stat-label { font-size: 0.75rem; color: var(--muted); }
+    .r-stat.correct .r-stat-num { color: var(--green); }
+    .r-stat.wrong   .r-stat-num { color: var(--red); }
+    .r-stat.skipped .r-stat-num { color: var(--yellow); }
+
+    .result-btns { display: flex; gap: 0.75rem; }
+
+    /* ── Hidden ── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="logo">Brain<span>Burst</span></div>
+    <div class="tagline">Test your knowledge. Beat your score.</div>
+  </div>
+
+  <div class="card">
+
+    <!-- ── START ── -->
+    <div id="start-screen">
+      <h2>Choose a Category</h2>
+      <p>Pick a topic and difficulty, then start!</p>
+
+      <div class="category-grid">
+        <button class="cat-btn selected" data-cat="science">
+          <span class="emoji">🔬</span> Science
+        </button>
+        <button class="cat-btn" data-cat="history">
+          <span class="emoji">🏛️</span> History
+        </button>
+        <button class="cat-btn" data-cat="tech">
+          <span class="emoji">💻</span> Technology
+        </button>
+        <button class="cat-btn" data-cat="geography">
+          <span class="emoji">🌍</span> Geography
+        </button>
+      </div>
+
+      <div class="diff-row">
+        <button class="diff-btn selected-easy" data-diff="easy">Easy</button>
+        <button class="diff-btn" data-diff="medium">Medium</button>
+        <button class="diff-btn" data-diff="hard">Hard</button>
+      </div>
+
+      <button class="btn btn-primary" id="start-btn">Start Quiz 🚀</button>
+    </div>
+
+    <!-- ── QUIZ ── -->
+    <div id="quiz-screen">
+      <div class="quiz-meta">
+        <span class="q-counter" id="q-counter">Q 1 / 10</span>
+        <span class="score-badge">⭐ <span id="live-score">0</span></span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-bar">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <div class="timer-num" id="timer-num">15</div>
+      </div>
+
+      <div class="question-text" id="question-text"></div>
+
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="feedback-msg" id="feedback-msg"></div>
+    </div>
+
+    <!-- ── RESULT ── -->
+    <div id="result-screen">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <div class="result-title" id="result-title">Great Job!</div>
+      <div class="result-subtitle" id="result-subtitle"></div>
+
+      <div class="score-display" id="score-display">0%</div>
+      <div class="score-label">Final Score</div>
+
+      <div class="result-stats">
+        <div class="r-stat correct">
+          <div class="r-stat-num" id="stat-correct">0</div>
+          <div class="r-stat-label">Correct</div>
+        </div>
+        <div class="r-stat wrong">
+          <div class="r-stat-num" id="stat-wrong">0</div>
+          <div class="r-stat-label">Wrong</div>
+        </div>
+        <div class="r-stat skipped">
+          <div class="r-stat-num" id="stat-skipped">0</div>
+          <div class="r-stat-label">Timed Out</div>
+        </div>
+      </div>
+
+      <div class="result-btns">
+        <button class="btn btn-outline" id="home-btn" style="flex:1">🏠 Home</button>
+        <button class="btn btn-primary" id="retry-btn" style="flex:1">🔄 Play Again</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Question Bank ──────────────────────────────────────────────────────────
+const QUESTIONS = {
+  science: {
+    easy: [
+      { q: "What planet is closest to the Sun?", options: ["Mercury","Venus","Earth","Mars"], ans: 0 },
+      { q: "What gas do plants absorb from the atmosphere?", options: ["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"], ans: 2 },
+      { q: "How many bones are in the adult human body?", options: ["186","206","226","246"], ans: 1 },
+      { q: "What is the chemical symbol for water?", options: ["WA","H2O","HO","W2O"], ans: 1 },
+      { q: "Which organ pumps blood through the body?", options: ["Liver","Lungs","Brain","Heart"], ans: 3 },
+      { q: "What is the speed of light (approx)?", options: ["300,000 km/s","150,000 km/s","450,000 km/s","200,000 km/s"], ans: 0 },
+      { q: "What force keeps us on Earth?", options: ["Magnetism","Friction","Gravity","Inertia"], ans: 2 },
+      { q: "How many colors are in a rainbow?", options: ["5","6","7","8"], ans: 2 },
+      { q: "What is the largest planet in our solar system?", options: ["Saturn","Jupiter","Neptune","Uranus"], ans: 1 },
+      { q: "What is the powerhouse of the cell?", options: ["Nucleus","Ribosome","Mitochondria","Golgi body"], ans: 2 },
+    ],
+    medium: [
+      { q: "What is the atomic number of carbon?", options: ["4","6","8","12"], ans: 1 },
+      { q: "Which type of wave is light?", options: ["Mechanical","Longitudinal","Electromagnetic","Sound"], ans: 2 },
+      { q: "What is the half-life of Carbon-14?", options: ["1,000 years","5,730 years","10,000 years","50,000 years"], ans: 1 },
+      { q: "Which gas makes up ~78% of Earth's atmosphere?", options: ["Oxygen","Carbon Dioxide","Nitrogen","Argon"], ans: 2 },
+      { q: "What is the SI unit of electric current?", options: ["Volt","Watt","Ohm","Ampere"], ans: 3 },
+      { q: "DNA is a double helix discovered by whom?", options: ["Einstein & Bohr","Watson & Crick","Curie & Pasteur","Darwin & Mendel"], ans: 1 },
+      { q: "Which vitamin is produced by sunlight?", options: ["Vitamin A","Vitamin B12","Vitamin C","Vitamin D"], ans: 3 },
+      { q: "What is the boiling point of water at sea level?", options: ["90°C","95°C","100°C","105°C"], ans: 2 },
+      { q: "How many chromosomes do humans have?", options: ["23","44","46","48"], ans: 2 },
+      { q: "What is the study of fungi called?", options: ["Botany","Mycology","Zoology","Entomology"], ans: 1 },
+    ],
+    hard: [
+      { q: "Which quantum number describes the shape of an orbital?", options: ["Principal (n)","Azimuthal (l)","Magnetic (ml)","Spin (ms)"], ans: 1 },
+      { q: "What does CRISPR stand for?", options: ["Clustered Regularly Interspaced Short Palindromic Repeats","Cell Regulated Interspaced Palindromic RNA","Cellular RNA Insertion Splicing Protocol RNA","Chromosomal RNA Interference Systematic Process Repeats"], ans: 0 },
+      { q: "What is the Krebs cycle also called?", options: ["Glycolysis","Citric acid cycle","Electron transport chain","Calvin cycle"], ans: 1 },
+      { q: "Which law states PV = nRT?", options: ["Boyle's Law","Charles's Law","Ideal Gas Law","Dalton's Law"], ans: 2 },
+      { q: "The Heisenberg Uncertainty Principle relates position to?", options: ["Mass","Momentum","Energy","Charge"], ans: 1 },
+      { q: "What type of bond involves sharing electrons?", options: ["Ionic","Hydrogen","Covalent","Metallic"], ans: 2 },
+      { q: "Which brain region is primarily responsible for memory?", options: ["Cerebellum","Hippocampus","Amygdala","Thalamus"], ans: 1 },
+      { q: "What is the unit of magnetic flux density?", options: ["Tesla","Weber","Henry","Farad"], ans: 0 },
+      { q: "Which protein is mutated in most cancers?", options: ["BRCA1","p53","EGFR","HER2"], ans: 1 },
+      { q: "What does fMRI measure?", options: ["Electrical brain activity","Blood oxygen level","Neural firing rate","Brain temperature"], ans: 1 },
+    ],
+  },
+  history: {
+    easy: [
+      { q: "In which year did World War II end?", options: ["1943","1944","1945","1946"], ans: 2 },
+      { q: "Who was the first President of the United States?", options: ["Abraham Lincoln","Thomas Jefferson","George Washington","John Adams"], ans: 2 },
+      { q: "Which ancient wonder was located in Egypt?", options: ["Colossus of Rhodes","Statue of Zeus","Great Pyramid of Giza","Hanging Gardens"], ans: 2 },
+      { q: "The French Revolution began in which year?", options: ["1776","1789","1804","1815"], ans: 1 },
+      { q: "Who painted the Mona Lisa?", options: ["Michelangelo","Raphael","Leonardo da Vinci","Botticelli"], ans: 2 },
+      { q: "Which empire built the Colosseum?", options: ["Greek","Ottoman","Roman","Byzantine"], ans: 2 },
+      { q: "In what year did man first land on the Moon?", options: ["1965","1967","1969","1971"], ans: 2 },
+      { q: "Who was known as the 'Maid of Orléans'?", options: ["Marie Curie","Catherine the Great","Joan of Arc","Cleopatra"], ans: 2 },
+      { q: "Which country was Nelson Mandela from?", options: ["Kenya","Nigeria","South Africa","Zimbabwe"], ans: 2 },
+      { q: "The Berlin Wall fell in which year?", options: ["1985","1987","1989","1991"], ans: 2 },
+    ],
+    medium: [
+      { q: "Which treaty ended World War I?", options: ["Treaty of Paris","Treaty of Westphalia","Treaty of Versailles","Treaty of Utrecht"], ans: 2 },
+      { q: "Who wrote 'The Communist Manifesto'?", options: ["Lenin & Stalin","Marx & Engels","Mao & Trotsky","Proudhon & Bakunin"], ans: 1 },
+      { q: "The Byzantine Empire fell in which year?", options: ["1204","1350","1453","1517"], ans: 2 },
+      { q: "Which country launched Sputnik 1?", options: ["USA","Germany","China","USSR"], ans: 3 },
+      { q: "Who was the last Tsar of Russia?", options: ["Alexander II","Alexander III","Nicholas I","Nicholas II"], ans: 3 },
+      { q: "The Magna Carta was signed in?", options: ["1066","1215","1348","1415"], ans: 1 },
+      { q: "Which battle ended Napoleon's rule?", options: ["Battle of Trafalgar","Battle of Austerlitz","Battle of Waterloo","Battle of Leipzig"], ans: 2 },
+      { q: "Who led the Cuban Revolution?", options: ["Che Guevara","Fidel Castro","Fulgencio Batista","Raúl Castro"], ans: 1 },
+      { q: "The Silk Road primarily connected which regions?", options: ["Europe and Africa","China and Mediterranean","India and Americas","Arabia and Europe"], ans: 1 },
+      { q: "In which year was the United Nations founded?", options: ["1944","1945","1946","1947"], ans: 1 },
+    ],
+    hard: [
+      { q: "The Peloponnesian War was primarily between?", options: ["Rome and Carthage","Athens and Sparta","Persia and Greece","Macedonia and Persia"], ans: 1 },
+      { q: "Who wrote 'The Art of War'?", options: ["Confucius","Sun Tzu","Lao Tzu","Mencius"], ans: 1 },
+      { q: "The Scramble for Africa mainly occurred in which decade?", options: ["1860s","1870s","1880s","1890s"], ans: 2 },
+      { q: "Which pharaoh built the Great Pyramid at Giza?", options: ["Ramesses II","Tutankhamun","Khufu","Thutmose III"], ans: 2 },
+      { q: "The Thirty Years' War ended with which treaty?", options: ["Treaty of Westphalia","Treaty of Utrecht","Peace of Augsburg","Treaty of Vienna"], ans: 0 },
+      { q: "Who commanded the D-Day invasion in 1944?", options: ["MacArthur","Patton","Eisenhower","Montgomery"], ans: 2 },
+      { q: "Which dynasty built the Great Wall of China?", options: ["Han","Tang","Ming","Qin"], ans: 2 },
+      { q: "The Meiji Restoration occurred in which country?", options: ["China","Korea","Japan","Vietnam"], ans: 2 },
+      { q: "Who was the first Holy Roman Emperor?", options: ["Otto I","Charlemagne","Frederick I","Charles V"], ans: 1 },
+      { q: "The Battle of Hastings was fought in?", options: ["1042","1066","1087","1099"], ans: 1 },
+    ],
+  },
+  tech: {
+    easy: [
+      { q: "What does CPU stand for?", options: ["Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Unit"], ans: 0 },
+      { q: "Which company created the iPhone?", options: ["Samsung","Google","Microsoft","Apple"], ans: 3 },
+      { q: "What does 'WWW' stand for?", options: ["World Wide Web","Wide World Web","World Web Wide","Wide Web World"], ans: 0 },
+      { q: "Which language is used for web styling?", options: ["HTML","Python","CSS","JavaScript"], ans: 2 },
+      { q: "What does 'RAM' stand for?", options: ["Read Access Memory","Random Access Memory","Run And Manage","Rapid Access Module"], ans: 1 },
+      { q: "Which company developed Android?", options: ["Apple","Google","Microsoft","Samsung"], ans: 1 },
+      { q: "What is the binary equivalent of decimal 5?", options: ["101","110","100","111"], ans: 0 },
+      { q: "What does HTML stand for?", options: ["Hyper Text Markup Language","High Text Markup Language","Hyper Transfer Markup Language","Hyper Text Making Language"], ans: 0 },
+      { q: "Who co-founded Microsoft?", options: ["Steve Jobs","Mark Zuckerberg","Bill Gates","Elon Musk"], ans: 2 },
+      { q: "What is the most widely used programming language in 2024?", options: ["Java","C++","JavaScript","Python"], ans: 3 },
+    ],
+    medium: [
+      { q: "What does SQL stand for?", options: ["Structured Query Language","Simple Query Language","Standard Query Logic","Sequential Query Language"], ans: 0 },
+      { q: "Which sorting algorithm has O(n log n) average time?", options: ["Bubble Sort","Insertion Sort","Merge Sort","Selection Sort"], ans: 2 },
+      { q: "What is a REST API?", options: ["A programming language","An architectural style for web services","A database system","A hardware interface"], ans: 1 },
+      { q: "What does 'DNS' stand for?", options: ["Dynamic Network System","Domain Name System","Data Network Service","Distributed Name Server"], ans: 1 },
+      { q: "Which protocol is used to send email?", options: ["HTTP","FTP","SMTP","SSH"], ans: 2 },
+      { q: "What is the time complexity of binary search?", options: ["O(n)","O(n²)","O(log n)","O(n log n)"], ans: 2 },
+      { q: "What is Docker primarily used for?", options: ["Version control","Containerization","Database management","Cloud storage"], ans: 1 },
+      { q: "Which language does TensorFlow primarily use?", options: ["Java","R","JavaScript","Python"], ans: 3 },
+      { q: "What does 'GPU' stand for?", options: ["Graphics Processing Unit","General Processing Unit","Global Processing Utility","Graphics Program Unit"], ans: 0 },
+      { q: "What is the purpose of a firewall?", options: ["Speed up internet","Filter network traffic","Store data","Encrypt files"], ans: 1 },
+    ],
+    hard: [
+      { q: "In neural networks, what does backpropagation compute?", options: ["Forward pass activations","Gradients of the loss function","Attention scores","Weight initialization"], ans: 1 },
+      { q: "What does QLoRA stand for?", options: ["Quick Low-Rank Adaptation","Quantized Low-Rank Adaptation","Query-based LoRA Architecture","Qualified Low-Resource Adaptation"], ans: 1 },
+      { q: "Which attention mechanism is used in Transformers?", options: ["Recurrent Attention","Self-Attention","Cross-Attention only","Sparse Attention only"], ans: 1 },
+      { q: "What is the CAP theorem about?", options: ["CPU, API, Protocol","Consistency, Availability, Partition tolerance","Cache, Access, Performance","Compute, Architecture, Pipeline"], ans: 1 },
+      { q: "What is a qubit in quantum computing?", options: ["A classical bit","A quantum bit — the basic unit of quantum info","A type of register","A quantum gate"], ans: 1 },
+      { q: "What is the purpose of the softmax function?", options: ["Normalize to probabilities","Apply non-linearity","Compute gradients","Reduce dimensions"], ans: 0 },
+      { q: "What does BERT stand for?", options: ["Bidirectional Encoder Representations from Transformers","Binary Encoding Recurrent Transformer","Batch Encoded Representation Technique","Bidirectional Encoder Recurrent Technique"], ans: 0 },
+      { q: "Which optimization algorithm adapts learning rates per-parameter?", options: ["SGD","Momentum","Adam","RMSProp"], ans: 2 },
+      { q: "What is gradient vanishing?", options: ["Loss becoming too large","Gradients becoming near-zero in deep nets","Overfitting the training data","Weights diverging to infinity"], ans: 1 },
+      { q: "What does LoRA inject into transformer layers?", options: ["New attention heads","Low-rank matrices","Extra layers","Quantized weights"], ans: 1 },
+    ],
+  },
+  geography: {
+    easy: [
+      { q: "What is the largest continent?", options: ["Africa","North America","Europe","Asia"], ans: 3 },
+      { q: "Which country has the longest coastline?", options: ["USA","Australia","Norway","Canada"], ans: 3 },
+      { q: "What is the capital of France?", options: ["Berlin","London","Paris","Madrid"], ans: 2 },
+      { q: "Which river is the longest in the world?", options: ["Amazon","Yangtze","Mississippi","Nile"], ans: 3 },
+      { q: "What is the smallest country in the world?", options: ["Monaco","Liechtenstein","Vatican City","San Marino"], ans: 2 },
+      { q: "Which ocean is the largest?", options: ["Atlantic","Indian","Arctic","Pacific"], ans: 3 },
+      { q: "How many continents are there?", options: ["5","6","7","8"], ans: 2 },
+      { q: "What is the capital of Japan?", options: ["Osaka","Kyoto","Tokyo","Hiroshima"], ans: 2 },
+      { q: "The Amazon rainforest is primarily in which country?", options: ["Colombia","Venezuela","Peru","Brazil"], ans: 3 },
+      { q: "Mount Everest is in which mountain range?", options: ["Alps","Andes","Himalayas","Rockies"], ans: 2 },
+    ],
+    medium: [
+      { q: "Which country has the most natural lakes?", options: ["Russia","USA","Finland","Canada"], ans: 3 },
+      { q: "What is the capital of Australia?", options: ["Sydney","Melbourne","Brisbane","Canberra"], ans: 3 },
+      { q: "Which desert is the largest hot desert?", options: ["Gobi","Arabian","Kalahari","Sahara"], ans: 3 },
+      { q: "The Strait of Gibraltar separates which two continents?", options: ["Asia and Africa","Europe and Asia","Europe and Africa","North and South America"], ans: 2 },
+      { q: "Which African country has the most pyramids?", options: ["Egypt","Libya","Ethiopia","Sudan"], ans: 3 },
+      { q: "Lake Baikal is located in which country?", options: ["Kazakhstan","Mongolia","China","Russia"], ans: 3 },
+      { q: "Which country borders both the Atlantic and Indian Oceans?", options: ["Brazil","Australia","South Africa","Argentina"], ans: 2 },
+      { q: "The Danube river flows through how many countries?", options: ["6","8","10","12"], ans: 2 },
+      { q: "Which city is known as the 'City of Canals'?", options: ["Amsterdam","Stockholm","Venice","Bangkok"], ans: 2 },
+      { q: "What is the most populous city in the world?", options: ["Mumbai","Shanghai","Tokyo","Mexico City"], ans: 2 },
+    ],
+    hard: [
+      { q: "What is the Mercator projection known for distorting?", options: ["Shape","Direction","Area near poles","Distances at equator"], ans: 2 },
+      { q: "The Atacama Desert is primarily in which country?", options: ["Peru","Bolivia","Argentina","Chile"], ans: 3 },
+      { q: "Which tectonic plate underlies most of the Pacific Ocean?", options: ["Nazca Plate","Pacific Plate","Philippine Plate","Juan de Fuca Plate"], ans: 1 },
+      { q: "The Mariana Trench is in which ocean?", options: ["Atlantic","Indian","Arctic","Pacific"], ans: 3 },
+      { q: "What is the name of the world's largest salt flat?", options: ["Makgadikgadi","Chott el Djerid","Bonneville","Salar de Uyuni"], ans: 3 },
+      { q: "Which two countries share the longest international border?", options: ["USA & Mexico","Russia & China","Russia & Kazakhstan","Canada & USA"], ans: 3 },
+      { q: "The Karakoram Highway connects which two countries?", options: ["India & Nepal","Afghanistan & Iran","Pakistan & China","Tajikistan & Kyrgyzstan"], ans: 2 },
+      { q: "Which country has the most UNESCO World Heritage Sites?", options: ["France","China","Spain","Italy"], ans: 3 },
+      { q: "The Pantanal is the world's largest what?", options: ["Rainforest","Desert","Wetland","Savanna"], ans: 2 },
+      { q: "Which country contains the most time zones?", options: ["Russia","USA","China","France"], ans: 3 },
+    ],
+  },
+};
+
+// ── State ──────────────────────────────────────────────────────────────────
+let selectedCat  = 'science';
+let selectedDiff = 'easy';
+let questions    = [];
+let currentQ     = 0;
+let score        = 0;
+let correctCount = 0;
+let wrongCount   = 0;
+let skippedCount = 0;
+let timerInterval;
+let timeLeft;
+const TIME_LIMIT = 15;
+
+// ── DOM refs ──────────────────────────────────────────────────────────────
+const startScreen  = document.getElementById('start-screen');
+const quizScreen   = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+
+// ── Category selection ────────────────────────────────────────────────────
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedCat = btn.dataset.cat;
+  });
+});
+
+// ── Difficulty selection ──────────────────────────────────────────────────
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => {
+      b.className = 'diff-btn';
+    });
+    btn.classList.add(`selected-${btn.dataset.diff}`);
+    selectedDiff = btn.dataset.diff;
+  });
+});
+
+// ── Start ─────────────────────────────────────────────────────────────────
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+document.getElementById('retry-btn').addEventListener('click', startQuiz);
+document.getElementById('home-btn').addEventListener('click', () => {
+  resultScreen.style.display = 'none';
+  startScreen.style.display  = 'block';
+});
+
+function startQuiz() {
+  questions    = shuffle([...QUESTIONS[selectedCat][selectedDiff]]);
+  currentQ     = 0;
+  score        = 0;
+  correctCount = 0;
+  wrongCount   = 0;
+  skippedCount = 0;
+
+  startScreen.style.display  = 'none';
+  resultScreen.style.display = 'none';
+  quizScreen.style.display   = 'block';
+
+  showQuestion();
+}
+
+// ── Question ──────────────────────────────────────────────────────────────
+function showQuestion() {
+  clearInterval(timerInterval);
+
+  const q = questions[currentQ];
+  document.getElementById('q-counter').textContent    = `Q ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('live-score').textContent   = score;
+  document.getElementById('progress-fill').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('feedback-msg').textContent  = '';
+  document.getElementById('feedback-msg').style.color  = '';
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className   = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => selectAnswer(i, q.ans));
+    grid.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+// ── Timer ─────────────────────────────────────────────────────────────────
+function startTimer() {
+  timeLeft = TIME_LIMIT;
+  updateTimerUI();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      onTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const pct  = (timeLeft / TIME_LIMIT) * 100;
+  const fill = document.getElementById('timer-fill');
+  const num  = document.getElementById('timer-num');
+  fill.style.width = `${pct}%`;
+  num.textContent  = timeLeft;
+  fill.style.background = timeLeft > 8 ? 'var(--green)' : timeLeft > 4 ? 'var(--yellow)' : 'var(--red)';
+}
+
+function onTimeout() {
+  skippedCount++;
+  disableOptions();
+  const correct = questions[currentQ].ans;
+  document.querySelectorAll('.option-btn')[correct].classList.add('correct');
+  const fb = document.getElementById('feedback-msg');
+  fb.textContent = "⏱️ Time's up!";
+  fb.style.color = 'var(--yellow)';
+  setTimeout(nextQuestion, 1400);
+}
+
+// ── Answer ────────────────────────────────────────────────────────────────
+function selectAnswer(chosen, correct) {
+  clearInterval(timerInterval);
+  disableOptions();
+
+  const btns = document.querySelectorAll('.option-btn');
+  const fb   = document.getElementById('feedback-msg');
+
+  if (chosen === correct) {
+    btns[chosen].classList.add('correct');
+    const points = selectedDiff === 'easy' ? 10 : selectedDiff === 'medium' ? 20 : 30;
+    score += points;
+    correctCount++;
+    fb.textContent = `✅ Correct! +${points} pts`;
+    fb.style.color = 'var(--green)';
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[correct].classList.add('correct');
+    wrongCount++;
+    fb.textContent = '❌ Wrong!';
+    fb.style.color = 'var(--red)';
+  }
+
+  document.getElementById('live-score').textContent = score;
+  setTimeout(nextQuestion, 1400);
+}
+
+function disableOptions() {
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// ── Result ────────────────────────────────────────────────────────────────
+function showResult() {
+  quizScreen.style.display   = 'none';
+  resultScreen.style.display = 'block';
+
+  const pct = Math.round((correctCount / questions.length) * 100);
+
+  document.getElementById('score-display').textContent = `${pct}%`;
+  document.getElementById('stat-correct').textContent  = correctCount;
+  document.getElementById('stat-wrong').textContent    = wrongCount;
+  document.getElementById('stat-skipped').textContent  = skippedCount;
+
+  const emoji = document.getElementById('result-emoji');
+  const title = document.getElementById('result-title');
+  const sub   = document.getElementById('result-subtitle');
+
+  if (pct === 100) {
+    emoji.textContent = '🏆'; title.textContent = 'Perfect Score!';
+    sub.textContent   = 'Absolutely flawless. You\'re a genius!';
+  } else if (pct >= 80) {
+    emoji.textContent = '🎉'; title.textContent = 'Excellent!';
+    sub.textContent   = 'You really know your stuff!';
+  } else if (pct >= 60) {
+    emoji.textContent = '😊'; title.textContent = 'Good Job!';
+    sub.textContent   = 'Solid performance. Keep it up!';
+  } else if (pct >= 40) {
+    emoji.textContent = '🤔'; title.textContent = 'Not Bad!';
+    sub.textContent   = 'Room to improve. Try again!';
+  } else {
+    emoji.textContent = '💪'; title.textContent = 'Keep Practicing!';
+    sub.textContent   = 'You\'ll do better next time!';
+  }
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
