@@ -1,4 +1,4 @@
-# 🧠 BrainBurst – Trivia Quiz Game
+# 🧠 BrainGame – Quiz Game
 
 A clean, fully interactive trivia quiz game built with pure HTML, CSS, and JavaScript. No frameworks, no dependencies — just open and play.
 
@@ -25,18 +25,6 @@ A clean, fully interactive trivia quiz game built with pure HTML, CSS, and JavaS
 
 Just open `index.html` in any browser — no setup required.
 
-```bash
-git clone https://github.com/<your-username>/brainburst-quiz.git
-cd brainburst-quiz
-open index.html
-```
-
-## Deploy on GitHub Pages
-
-1. Push to GitHub
-2. Go to **Settings → Pages**
-3. Set source to `main` branch → `/ (root)`
-4. Your game will be live at `https://<your-username>.github.io/brainburst-quiz`
 
 ## Tech Stack
 
